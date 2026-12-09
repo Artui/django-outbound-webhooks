@@ -31,6 +31,7 @@ package exists. Four such findings are already recorded in the plan.
 | `make format-check` | `ruff format --check --diff` (CI runs this; `make lint` does not) |
 | `make docs-build` | `mkdocs build --strict` |
 | `make release-bump VERSION=X.Y.Z` | Rewrite the version and promote the changelog section |
+| `RELEASE_BRANCH=release/X.Y.Z make release-check-branch` | Refuse a release branch whose version file, CHANGELOG heading or tag does not name X.Y.Z |
 
 ## Structural rules
 
@@ -288,10 +289,11 @@ lands here, the coverage gate has to move with it.
 
 ## CI and pre-commit
 
-Seven jobs in `tests.yml`: `lint`, `docs`, `floor` (resolves every declared
-dependency at the bottom of its window and runs the suite there), `test` (the
-Python x Django matrix), `coverage-badge`, `secrets`, and the `tests-passed`
-gate that branch protection points at.
+Eight jobs in `tests.yml`: `lint`, `docs`, `floor` (resolves every declared
+dependency at the bottom of its window and runs the suite there), `release-branch`
+(runs only on a `release/` PR), `test` (the Python x Django matrix),
+`coverage-badge`, `secrets`, and the `tests-passed` gate that branch protection
+points at.
 
 Releases are **main-triggered**: `make release-bump`, edit the changelog, open a
 PR, and merging to `main` runs the release. There is no tag to push - the
@@ -314,6 +316,11 @@ make release-bump VERSION=X.Y.Z   # rewrites version.py, promotes the changelog
 
 The release job on `main` short-circuits to a no-op when a `vX.Y.Z` tag for the
 version in source already exists on origin, so an ordinary merge costs nothing.
+
+A PR from `release/X.Y.Z` (a suffix, `release/X.Y.Z-anything`, is allowed) runs
+`make release-check-branch` in CI (the `release branch version` job): it fails until
+`version.py` reads X.Y.Z, CHANGELOG.md has a `## [X.Y.Z]` section and `vX.Y.Z` is not yet
+tagged, since a merge without the bump releases nothing.
 
 That guard is why the scaffold sits at `0.0.0` with a matching `v0.0.0` tag. A
 new repository has no tags at all, so without one the very first push to `main`
