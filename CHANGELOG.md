@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- The README opens with what your customers get: signed webhooks, retries per endpoint, and private addresses refused by default.
+
 ## [0.5.0] — 2026-11-14
 
 A minor release below 1.0 because the package root now serves the names that

@@ -9,13 +9,16 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![License](https://img.shields.io/pypi/l/django-outbound-webhooks.svg)](LICENSE)
 
-Outbound webhooks for Django, built on
-[django-domain-events](https://github.com/Artui/django-domain-events).
+Your customers subscribe to domain events, not to your `post_save` signals.
 
-Your customers subscribe to domain events, not to your `post_save` signals. An
-endpoint is a row a customer owns: a URL, a secret, the events it wants and the
-body format it was integrated against. Delivery is a durable receiver, so
-retry, backoff, dead-lettering and replay are inherited rather than rebuilt.
+This sends them signed webhooks from Django. Each customer endpoint has its own retries and
+history, so one broken endpoint does not hold up the others. Signatures follow
+[Standard Webhooks](https://www.standardwebhooks.com), and requests to private network addresses
+are refused by default.
+
+An endpoint is a row a customer owns: a URL, a secret, the events it wants and the body format it
+was integrated against. Retry, backoff, dead-lettering and replay come from
+[django-domain-events](https://github.com/Artui/django-domain-events), which this is built on.
 
 ## Install
 
