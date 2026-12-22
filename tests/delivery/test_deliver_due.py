@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import base64
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx2
 import pytest
@@ -186,9 +186,9 @@ def test_end_to_end_the_next_outer_attempt_is_when_the_endpoint_asked(
     with transaction.atomic():
         fire(OrderPlaced(order_id=5, total_cents=100))
 
-    before = datetime.now(timezone.utc)
+    before = datetime.now(UTC)
     drain_outbox(respect_backoff=True)
-    after = datetime.now(timezone.utc)
+    after = datetime.now(UTC)
 
     assert len(seen) == 1
     row = DeliveryRecord.objects.get(receiver_key=RECEIVER_KEY)

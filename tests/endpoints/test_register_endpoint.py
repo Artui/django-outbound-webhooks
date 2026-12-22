@@ -5,6 +5,7 @@ import base64
 import pytest
 from django.core.exceptions import ValidationError
 
+from django_outbound_webhooks.endpoints.endpoints_for import endpoints_for
 from django_outbound_webhooks.endpoints.register_endpoint import register_endpoint
 from django_outbound_webhooks.models.endpoint import Endpoint
 from django_outbound_webhooks.models.subscription import Subscription
@@ -101,7 +102,6 @@ class TestWithTenancy:
 
     def test_the_refusal_is_ergonomic_rather_than_protective(self) -> None:
         # Worth pinning which kind of guard this is.
-        from django_outbound_webhooks.endpoints.endpoints_for import endpoints_for
 
         endpoint = _register(tenant="acme")
         Endpoint.objects.filter(pk=endpoint.pk).update(tenant="")

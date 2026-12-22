@@ -15,12 +15,12 @@ class Subscription(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["endpoint", "event_name"],
                 name="unique_subscription_per_endpoint",
-            )
-        ]
+            ),
+        )
 
     def __str__(self) -> str:
         # Costs a query unless the listing uses select_related("endpoint").

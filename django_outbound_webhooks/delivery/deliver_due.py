@@ -5,6 +5,7 @@ import hashlib
 from django_domain_events import DeliveryContext, RetryAfter
 from django_domain_events.models.event_record import EventRecord
 
+from django_outbound_webhooks.delivery.delivery_failed import DeliveryFailed
 from django_outbound_webhooks.delivery.pending_attempts import PendingAttempts, pending_attempts
 from django_outbound_webhooks.delivery.record_attempts import record_attempts
 from django_outbound_webhooks.delivery.send_webhook import send_webhook
@@ -21,14 +22,12 @@ from django_outbound_webhooks.types.delivery_target import DeliveryTarget
 from django_outbound_webhooks.types.delivery_verdict import DeliveryVerdict
 from django_outbound_webhooks.types.format_id import FormatId
 
+__all__ = ["RECEIVER_KEY", "DeliveryFailed", "deliver_due"]
+
 #: The key the delivery receiver is registered under. Every delivery row this
 #: package owes names it, so it is stable across releases, and ``replay_delivery``
 #: narrows a substrate replay to it.
 RECEIVER_KEY = "django_outbound_webhooks.deliver"
-
-
-class DeliveryFailed(Exception):
-    """One delivery did not succeed, and the substrate should decide what next."""
 
 
 def deliver_due(event: object, context: DeliveryContext) -> None:

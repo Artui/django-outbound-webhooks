@@ -24,8 +24,8 @@ from django_outbound_webhooks.models.value_too_long import ValueTooLong as Value
 from django_outbound_webhooks.operations.reactivate_endpoint import (
     reactivate_endpoint as reactivate_endpoint,
 )
-from django_outbound_webhooks.operations.replay_delivery import ReplayRefused as ReplayRefused
 from django_outbound_webhooks.operations.replay_delivery import replay_delivery as replay_delivery
+from django_outbound_webhooks.operations.replay_refused import ReplayRefused as ReplayRefused
 from django_outbound_webhooks.operations.rotate_secret import rotate_secret as rotate_secret
 from django_outbound_webhooks.signing.sign_request import sign_request as sign_request
 from django_outbound_webhooks.signing.signing_secrets import signing_secrets as signing_secrets

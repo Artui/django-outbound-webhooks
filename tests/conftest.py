@@ -5,18 +5,14 @@ from collections.abc import Iterator
 import httpx2
 import pytest
 
+from django_outbound_webhooks.formats.format_registry import formats
+from django_outbound_webhooks.types.format_id import FormatId
+from django_outbound_webhooks.types.rendered_body import RenderedBody
+
 
 @pytest.fixture(autouse=True)
 def no_real_network(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[httpx2.Request]]:
-    """Never let the suite post to the internet, and record what it would have.
-
-    Autouse rather than opt-in, because the failure mode of forgetting is a test
-    run that hangs on a ten-second timeout per attempt and, worse, one that
-    reaches a real host if a URL in a fixture ever happens to resolve.
-
-    Yields the requests that were made, so a test can assert on the wire without
-    building its own transport.
-    """
+    """Stub the network for every test, and yield the requests it would have made."""
     seen: list[httpx2.Request] = []
 
     def handler(request: httpx2.Request) -> httpx2.Response:
@@ -32,16 +28,7 @@ def no_real_network(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[httpx2.Req
 
 @pytest.fixture
 def second_format() -> Iterator[object]:
-    """A second published format, so a test can tell a read from a default.
-
-    Several assertions here are about *which* format an endpoint is pinned to,
-    and with only one published every one of them passes against a hardcoded
-    literal. Registering a second is what gives those tests something to
-    distinguish.
-    """
-    from django_outbound_webhooks.formats.format_registry import formats
-    from django_outbound_webhooks.types.format_id import FormatId
-    from django_outbound_webhooks.types.rendered_body import RenderedBody
+    """A second format: with only one, a hardcoded literal would pass."""
 
     class _Terse:
         name = "terse"

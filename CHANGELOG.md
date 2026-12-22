@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-22
+
+A minor release because it drops Python 3.10. The dependency floors do not move.
+
+### Changed
+
+- **`ReplayRefused` can be imported before Django's app registry is ready**, from the package root or from its new module, `django_outbound_webhooks.operations.replay_refused`. It had shared a module with `replay_delivery`, which reaches the models. The old import path still works.
+
+### Removed
+
+- **Python 3.10 is no longer supported**; `requires-python` is now `>=3.11`. 0.5.0 is the last release that supports Python 3.10, and pip on 3.10 keeps installing it.
+
 ### Documentation
 
 - The README opens with what your customers get: signed webhooks, retries per endpoint, and private addresses refused by default.
@@ -384,7 +396,8 @@ shipped a package that posts to whatever URL a customer types.
   offset and every conforming receiver rejects it as too old or too new, which
   presents as a signature failure carrying a correct signature.
 
-[Unreleased]: https://github.com/Artui/django-outbound-webhooks/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Artui/django-outbound-webhooks/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.2.0...v0.3.0

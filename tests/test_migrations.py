@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib
 
 import pytest
+from django.core.management import call_command
 from django.db.migrations.loader import MigrationLoader
 
 pytestmark = pytest.mark.django_db
@@ -28,6 +29,4 @@ def test_the_validator_paths_the_migration_uses_still_resolve() -> None:
 
 
 def test_no_migration_is_missing() -> None:
-    from django.core.management import call_command
-
     call_command("makemigrations", "django_outbound_webhooks", "--check", "--dry-run", verbosity=0)

@@ -5,10 +5,19 @@ import importlib
 import subprocess
 import sys
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
 import django_outbound_webhooks
+from django_outbound_webhooks import checks
+from django_outbound_webhooks.delivery import deliver_due
+from django_outbound_webhooks.delivery.delivery_failed import DeliveryFailed
+from django_outbound_webhooks.formats.check_default_format_is_published import (
+    check_default_format_is_published,
+)
+from django_outbound_webhooks.operations import replay_delivery
+from django_outbound_webhooks.operations.replay_refused import ReplayRefused
 
 PACKAGE_DIR = Path(django_outbound_webhooks.__file__).parent
 REPO_ROOT = PACKAGE_DIR.parent
@@ -132,3 +141,23 @@ def test_dir_lists_lazy_names_that_were_never_accessed(monkeypatch: pytest.Monke
     for name in LAZY:
         monkeypatch.delitem(vars(django_outbound_webhooks), name, raising=False)
     assert set(dir(django_outbound_webhooks)) >= PUBLIC
+
+
+def test_a_name_that_moved_to_a_module_of_its_own_still_imports_from_the_old_one() -> None:
+    assert checks.check_default_format_is_published is check_default_format_is_published
+    assert replay_delivery.ReplayRefused is ReplayRefused
+    assert deliver_due.DeliveryFailed is DeliveryFailed
+
+
+@pytest.mark.parametrize(
+    ("module", "name"),
+    [
+        (checks, "check_default_format_is_published"),
+        (replay_delivery, "ReplayRefused"),
+        (deliver_due, "DeliveryFailed"),
+    ],
+)
+def test_the_old_module_exports_the_moved_name_to_a_type_checker(
+    module: ModuleType, name: str
+) -> None:
+    assert name in module.__all__

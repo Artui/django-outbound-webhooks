@@ -9,7 +9,8 @@ from django.http import HttpRequest
 from django_outbound_webhooks.admin.utils import may_change
 from django_outbound_webhooks.models.delivery_attempt import DeliveryAttempt
 from django_outbound_webhooks.models.endpoint import Endpoint
-from django_outbound_webhooks.operations.replay_delivery import ReplayRefused, replay_delivery
+from django_outbound_webhooks.operations.replay_delivery import replay_delivery
+from django_outbound_webhooks.operations.replay_refused import ReplayRefused
 
 
 @admin.register(DeliveryAttempt)

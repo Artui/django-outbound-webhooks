@@ -39,7 +39,7 @@ class Endpoint(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        indexes = [models.Index(fields=["is_active", "tenant"])]
+        indexes = (models.Index(fields=["is_active", "tenant"]),)
 
     def __str__(self) -> str:
         return f"{self.name} ({self.url})"

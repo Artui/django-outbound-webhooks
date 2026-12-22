@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx2
 
@@ -29,7 +29,7 @@ def send_once(
     headers = sign_request(
         secrets=secrets,
         message_id=message_id,
-        timestamp=datetime.now(tz=timezone.utc),
+        timestamp=datetime.now(tz=UTC),
         body=body.body,
     )
     headers["content-type"] = body.content_type
@@ -50,9 +50,7 @@ def send_once(
         status_code=response.status_code,
         response_body=response.text[: setting("LOG_BODY_CHARS")],
         retry_after_seconds=(
-            retry_after_seconds(
-                response.headers.get("retry-after"), now=datetime.now(tz=timezone.utc)
-            )
+            retry_after_seconds(response.headers.get("retry-after"), now=datetime.now(tz=UTC))
             if response.status_code in HONOURED_STATUSES
             else None
         ),

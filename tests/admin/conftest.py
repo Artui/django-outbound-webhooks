@@ -18,12 +18,7 @@ SECRET = base64.b64encode(b"a-signing-secret-of-some-length").decode()
 
 @pytest.fixture
 def staff_user() -> Callable[..., User]:
-    """A staff user holding exactly the permissions a test names.
-
-    Built per test rather than as a superuser, because every question worth
-    asking here is about which permission was held: a superuser passes every
-    check and would make the action-permission tests agree with the bug.
-    """
+    """A staff user with only the named permissions: a superuser would pass every check."""
 
     def make(*codenames: str, username: str = "operator") -> User:
         user = User.objects.create_user(username=username, password="x", is_staff=True)

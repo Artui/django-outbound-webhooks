@@ -7,6 +7,7 @@ import pytest
 
 from django_outbound_webhooks.formats.cloud_events_v1 import CloudEventsV1
 from django_outbound_webhooks.formats.envelope_v1 import EnvelopeV1
+from tests.format_samples import rendered
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "formats"
 
@@ -94,7 +95,6 @@ def test_it_needs_nothing_the_first_format_did_not() -> None:
 
 def test_it_still_renders_the_bytes_it_was_published_with() -> None:
     # The gate.
-    from tests.format_samples import rendered
 
     expected = (FIXTURES / "cloudevents-v1.json").read_bytes()
     assert rendered("cloudevents-v1.json") == expected
@@ -108,8 +108,6 @@ def test_the_fixture_is_not_vacuous() -> None:
 
 
 def test_the_first_format_renders_what_it_always_did() -> None:
-    from tests.format_samples import rendered
-
     assert rendered("envelope-v1.json") == (FIXTURES / "envelope-v1.json").read_bytes()
 
 

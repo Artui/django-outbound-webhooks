@@ -40,7 +40,7 @@ class DeliveryAttempt(models.Model):
 
     class Meta:
         ordering = ("message_id", "outer_attempt", "inner_attempt")
-        indexes = [models.Index(fields=["message_id", "outer_attempt", "inner_attempt"])]
+        indexes = (models.Index(fields=["message_id", "outer_attempt", "inner_attempt"]),)
 
     def __str__(self) -> str:
         answer = self.response_status if self.response_status is not None else "no response"

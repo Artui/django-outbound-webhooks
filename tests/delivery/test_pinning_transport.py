@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import socket
+
 import httpx2
 import pytest
 
@@ -94,8 +96,6 @@ def test_a_literal_private_address_is_still_refused() -> None:
 def test_a_resolution_failure_is_retryable_rather_than_unsafe(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import socket
-
     def fail(*args: object, **kwargs: object) -> None:
         raise socket.gaierror("nope")
 

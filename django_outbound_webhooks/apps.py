@@ -2,8 +2,14 @@ from __future__ import annotations
 
 from django.apps import AppConfig
 from django.core.checks import register
+from django_domain_events import AnyEvent, receiver
 
-from django_outbound_webhooks.checks import check_default_format_is_published
+from django_outbound_webhooks.formats.check_default_format_is_published import (
+    check_default_format_is_published,
+)
+from django_outbound_webhooks.formats.format_registry import formats
+from django_outbound_webhooks.formats.register_built_in_formats import register_built_in_formats
+from django_outbound_webhooks.settings import setting
 
 
 class WebhooksConfig(AppConfig):
@@ -14,19 +20,17 @@ class WebhooksConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
 
     def ready(self) -> None:
-        # The receiver-side imports below stay inside ready().
-        from django_domain_events import AnyEvent, receiver
-
-        from django_outbound_webhooks.delivery.deliver_due import RECEIVER_KEY, deliver_due
-        from django_outbound_webhooks.delivery.delivery_targets import delivery_targets
-        from django_outbound_webhooks.delivery.record_failed_attempts import (
+        # These reach the models, which Django has not loaded when it imports this module.
+        from django_outbound_webhooks.delivery.deliver_due import (  # noqa: PLC0415
+            RECEIVER_KEY,
+            deliver_due,
+        )
+        from django_outbound_webhooks.delivery.delivery_targets import (  # noqa: PLC0415
+            delivery_targets,
+        )
+        from django_outbound_webhooks.delivery.record_failed_attempts import (  # noqa: PLC0415
             record_failed_attempts,
         )
-        from django_outbound_webhooks.formats.format_registry import formats
-        from django_outbound_webhooks.formats.register_built_in_formats import (
-            register_built_in_formats,
-        )
-        from django_outbound_webhooks.settings import setting
 
         register_built_in_formats(formats)
 

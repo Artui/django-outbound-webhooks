@@ -19,13 +19,7 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture(autouse=True)
 def _fast_retries(settings: object) -> None:
-    """Retry budgets scaled down, and a threshold small enough to reach.
-
-    The same three numbers as production, smaller: a test that drives a whole
-    attempt budget against a failing endpoint at the real deadline would spend
-    minutes asleep. The threshold is two so that "not before" and "on" are both
-    assertable in one run.
-    """
+    """Shorter retries, and a threshold of two so a test sees both sides of it."""
     settings.DJANGO_OUTBOUND_WEBHOOKS = {
         "DELIVERY_LEASE_SECONDS": 2,
         "TIMEOUT_SECONDS": 0.5,

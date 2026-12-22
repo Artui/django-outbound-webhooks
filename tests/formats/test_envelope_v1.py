@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from django_outbound_webhooks.formats.envelope_v1 import EnvelopeV1
+from tests.format_samples import rendered
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "formats"
 
@@ -52,7 +53,6 @@ def test_the_bytes_are_deterministic() -> None:
 
 def test_it_still_renders_the_bytes_it_was_published_with() -> None:
     # The gate.
-    from tests.format_samples import rendered
 
     expected = (FIXTURES / "envelope-v1.json").read_bytes()
     assert rendered("envelope-v1.json") == expected
