@@ -124,9 +124,10 @@ delivery rather than a re-run: a new `webhook-id`, because a receiver
 deduplicates on that one; the endpoint's format and secrets as they stand now,
 because those are its integration contract today; and its own delivery row,
 attempt budget, backoff and log rows, because it goes through the substrate like
-everything else. It refuses rather than firing something that cannot arrive - an
-unlogged message id, a deleted endpoint, an inactive one, or an event retention
-has already pruned.
+everything else. It raises `ReplayRefused`, importable from the package root,
+rather than firing something that cannot arrive - an unlogged message id, a
+deleted endpoint, an inactive one, an event retention has already pruned, or one
+whose class is no longer declared.
 
 `replay_delivery` returns once the new delivery is recorded, not once it is
 sent. The send happens later, when the substrate's relay claims the row. Its

@@ -10,8 +10,8 @@ When one of them is missing something, change it there: a workaround here defeat
 
 ## Commands
 
-- What CI checks, except the version matrix, the lowest declared versions and the scan of the
-  history for secrets:
+- What CI checks, except the version matrix, the lowest declared versions, a release branch's
+  version and the scan of the history for secrets:
   `make lint format-check test docs-build && uv run pre-commit run --all-files`
 - One test file: `uv run pytest tests/delivery/test_send_webhook.py --no-cov`. Without
   `--no-cov` it fails the 100% coverage gate, which counts the whole package.
@@ -28,8 +28,8 @@ Style, layering, comment length and the like are checks, in `pyproject.toml` and
   class lives in the subpackage that raises it.
 - The package root holds only `apps.py`, `checks.py`, `settings.py`, `version.py` and the
   re-exports. `checks.py` re-exports too: the check itself is in `formats/`.
-- `delivery/` and `operations/` import each other, and so do `endpoints/`, `models/` and
-  `signing/`. The layers contract allows that inside each group and nowhere else.
+- `delivery/` and `operations/` import each other, and `models/` does so with both `endpoints/`
+  and `signing/`. The layers contract allows that inside those two groups and nowhere else.
 
 ## What the package root may import
 

@@ -5,6 +5,7 @@ import importlib
 import subprocess
 import sys
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -146,3 +147,17 @@ def test_a_name_that_moved_to_a_module_of_its_own_still_imports_from_the_old_one
     assert checks.check_default_format_is_published is check_default_format_is_published
     assert replay_delivery.ReplayRefused is ReplayRefused
     assert deliver_due.DeliveryFailed is DeliveryFailed
+
+
+@pytest.mark.parametrize(
+    ("module", "name"),
+    [
+        (checks, "check_default_format_is_published"),
+        (replay_delivery, "ReplayRefused"),
+        (deliver_due, "DeliveryFailed"),
+    ],
+)
+def test_the_old_module_exports_the_moved_name_to_a_type_checker(
+    module: ModuleType, name: str
+) -> None:
+    assert name in module.__all__

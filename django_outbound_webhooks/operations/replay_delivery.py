@@ -11,6 +11,8 @@ from django_outbound_webhooks.models.delivery_attempt import DeliveryAttempt
 from django_outbound_webhooks.operations.replay_refused import ReplayRefused
 from django_outbound_webhooks.types.delivery_target import DeliveryTarget
 
+__all__ = ["ReplayRefused", "replay_delivery"]
+
 
 def replay_delivery(*, message_id: str) -> str:
     """Fire a fresh delivery of a logged one, and return its new ``webhook-id``."""
