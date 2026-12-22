@@ -9,6 +9,7 @@ import pytest
 from django.db import transaction
 from django_domain_events import drain_outbox, fire
 
+from django_outbound_webhooks.delivery.pending_attempts import pending_attempts
 from django_outbound_webhooks.endpoints.register_endpoint import register_endpoint
 from django_outbound_webhooks.models.delivery_attempt import DeliveryAttempt
 from django_outbound_webhooks.models.endpoint import Endpoint
@@ -21,13 +22,7 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture(autouse=True)
 def _fast_retries(settings: object) -> None:
-    """Scale the retry budget down so a failing endpoint does not cost a minute.
-
-    The defaults give the inner tier a 48 second deadline, which is right in
-    production and unusable here: a test that drives four outer attempts against
-    a failing endpoint would spend three minutes sleeping. The shape under test
-    is the same at any scale -- these are the same three numbers, smaller.
-    """
+    """The production numbers, smaller: the real deadline is 48 seconds per attempt."""
     settings.DJANGO_OUTBOUND_WEBHOOKS = {
         "DELIVERY_LEASE_SECONDS": 2,
         "TIMEOUT_SECONDS": 0.5,
@@ -240,8 +235,6 @@ def test_a_failure_before_any_request_logs_nothing(
 
 
 def test_the_stash_does_not_leak_between_deliveries(monkeypatch: pytest.MonkeyPatch) -> None:
-    from django_outbound_webhooks.delivery.pending_attempts import pending_attempts
-
     _endpoint()
     _answering(monkeypatch, [200])
     _fire_and_drain()

@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from django.core.checks.registry import registry as check_registry
+from django.core.management import call_command
 from django.test import override_settings
 
 from django_outbound_webhooks.checks import check_default_format_is_published
@@ -13,7 +15,6 @@ from django_outbound_webhooks.checks import check_default_format_is_published
 @pytest.mark.django_db
 def test_manage_py_check_passes_on_this_project() -> None:
     # The check runs where it is meant to run.
-    from django.core.management import call_command
 
     call_command("check")
 
@@ -39,8 +40,6 @@ def test_a_default_that_no_format_publishes_is_reported_with_the_likely_cause() 
 
 
 def test_the_format_check_is_registered_with_django() -> None:
-    from django.core.checks.registry import registry as check_registry
-
     assert check_default_format_is_published in check_registry.get_checks()
 
 

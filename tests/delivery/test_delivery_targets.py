@@ -220,14 +220,7 @@ def test_a_replay_target_left_behind_does_not_redirect_another_event() -> None:
 
 @pytest.fixture
 def _late_app_cleanup() -> Iterator[None]:
-    """Put back what installing an app mid-test disturbs.
-
-    Installing an app re-runs every app's ``ready()``, and this package's
-    publishes the built-in formats as fresh objects, which the format registry
-    refuses over the ones already published. So the test sets the registry
-    aside just before installing the app, and this restores it after, along with
-    the late event and its module.
-    """
+    """Undo what the test changes: `ready()` runs again and publishes fresh formats."""
     published = dict(formats._formats)
     try:
         yield

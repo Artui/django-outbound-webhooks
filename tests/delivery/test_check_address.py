@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import ipaddress
+
 import pytest
 
 from django_outbound_webhooks.delivery.check_address import check_address
@@ -35,7 +37,6 @@ def test_everything_off_the_public_internet_is_refused(address: str, why: str) -
 
 def test_carrier_grade_nat_needs_its_own_check() -> None:
     """The one `is_private` does not catch, which is why it is written out."""
-    import ipaddress
 
     assert not ipaddress.ip_address("100.64.0.1").is_private
     with pytest.raises(UnsafeDestination, match="carrier-grade NAT"):
@@ -43,8 +44,6 @@ def test_carrier_grade_nat_needs_its_own_check() -> None:
 
 
 def test_multicast_needs_its_own_check_too() -> None:
-    import ipaddress
-
     assert not ipaddress.ip_address("224.0.0.1").is_private
     with pytest.raises(UnsafeDestination, match="multicast"):
         check_address("224.0.0.1")

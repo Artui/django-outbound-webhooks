@@ -8,11 +8,8 @@ from django_domain_events.models.event_record import EventRecord
 from django_outbound_webhooks.delivery.deliver_due import RECEIVER_KEY
 from django_outbound_webhooks.delivery.replay_target import replay_target
 from django_outbound_webhooks.models.delivery_attempt import DeliveryAttempt
+from django_outbound_webhooks.operations.replay_refused import ReplayRefused
 from django_outbound_webhooks.types.delivery_target import DeliveryTarget
-
-
-class ReplayRefused(Exception):
-    """A delivery cannot be replayed, and the message says what is missing."""
 
 
 def replay_delivery(*, message_id: str) -> str:

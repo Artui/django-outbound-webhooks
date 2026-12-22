@@ -4,6 +4,7 @@ from django_outbound_webhooks.formats.body_format import BodyFormat
 from django_outbound_webhooks.formats.cloud_events_v1 import CloudEventsV1
 from django_outbound_webhooks.formats.envelope_v1 import EnvelopeV1
 from django_outbound_webhooks.formats.format_registry import FormatRegistry, formats
+from django_outbound_webhooks.operations.replay_refused import ReplayRefused
 from django_outbound_webhooks.signing.sign_request import sign_request
 from django_outbound_webhooks.types.format_id import FormatId
 from django_outbound_webhooks.types.rendered_body import RenderedBody
@@ -18,7 +19,6 @@ from django_outbound_webhooks.version import __version__
 # __getattr__ below, and the static types for them come from __init__.pyi.
 # Adding one of them back as a plain import is what breaks the package.
 _LAZY_EXPORTS: dict[str, str] = {
-    "ReplayRefused": "django_outbound_webhooks.operations.replay_delivery",
     "endpoints_for": "django_outbound_webhooks.endpoints.endpoints_for",
     "pinned_format": "django_outbound_webhooks.endpoints.pinned_format",
     "reactivate_endpoint": "django_outbound_webhooks.operations.reactivate_endpoint",

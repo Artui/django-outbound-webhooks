@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from django_outbound_webhooks.formats.format_registry import formats
+from django_outbound_webhooks.types.format_id import FormatId
+
 #: One case per published format identity. The payload is deliberately awkward:
 #: a non-ASCII string, a key that sorts after another added later, a nested
 #: object and a null, so a change in encoding, escaping or key order shows up as
@@ -40,8 +43,6 @@ CASES: dict[str, dict[str, Any]] = {
 
 def rendered(name: str) -> bytes:
     """Render one case through the registry, exactly as a delivery would."""
-    from django_outbound_webhooks.formats.format_registry import formats
-    from django_outbound_webhooks.types.format_id import FormatId
 
     family, _, version = name.removesuffix(".json").rpartition("-v")
     body_format = formats.get(FormatId(name=family, version=int(version)))

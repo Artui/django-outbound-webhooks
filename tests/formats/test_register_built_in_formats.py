@@ -3,7 +3,7 @@ from __future__ import annotations
 from django.test import override_settings
 
 from django_outbound_webhooks.formats.cloud_events_v1 import CloudEventsV1
-from django_outbound_webhooks.formats.format_registry import FormatRegistry
+from django_outbound_webhooks.formats.format_registry import FormatRegistry, formats
 from django_outbound_webhooks.formats.register_built_in_formats import register_built_in_formats
 from django_outbound_webhooks.types.format_id import FormatId
 
@@ -29,6 +29,4 @@ def test_a_configured_source_publishes_cloudevents_with_it() -> None:
 
 
 def test_the_process_registry_has_both_because_the_suite_configures_a_source() -> None:
-    from django_outbound_webhooks.formats.format_registry import formats
-
     assert {identity.name for identity in formats.published()} >= {"envelope", "cloudevents"}
