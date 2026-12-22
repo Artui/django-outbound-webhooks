@@ -99,7 +99,8 @@ Django imports the root while it is still loading apps, when no model can be imp
 
 - A merge to `main` publishes only when the version in `version.py` has no tag yet. A release
   is a PR from `release/X.Y.Z` that includes `make release-bump VERSION=X.Y.Z`.
-- If a release fails halfway, re-run the job. Pushing the tag by hand makes the next run skip
-  the release.
+- If any step of a release fails, re-run the job. Once the tag exists, a re-run on the tagged
+  commit skips the upload and does the rest. Never push the tag by hand: it stands for a
+  finished upload, so the re-run would never make one.
 - PyPI trusts the workflow file `release.yml` and the environment `pypi` by name. Renaming
   either breaks the next release, and no check here fails first.
