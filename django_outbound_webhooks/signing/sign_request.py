@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from math import floor
 
 from standardwebhooks import Webhook
@@ -24,7 +24,7 @@ def sign_request(
             "were UTC, so the delivery would carry a timestamp wrong by the server's offset."
         )
 
-    signed_at = timestamp.astimezone(timezone.utc)
+    signed_at = timestamp.astimezone(UTC)
 
     try:
         payload = body.decode("utf-8")

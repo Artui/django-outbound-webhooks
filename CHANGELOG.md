@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`ReplayRefused` can be imported before Django's app registry is ready**, from the package root or from its new module, `django_outbound_webhooks.operations.replay_refused`. It had shared a module with `replay_delivery`, which reaches the models. The old import path still works.
 
+### Removed
+
+- **Python 3.10 is no longer supported**; `requires-python` is now `>=3.11`. 0.5.0 is the last release that supports Python 3.10, and pip on 3.10 keeps installing it.
+
 ### Documentation
 
 - The README opens with what your customers get: signed webhooks, retries per endpoint, and private addresses refused by default.

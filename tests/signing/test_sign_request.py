@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import base64
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 from standardwebhooks import Webhook, WebhookVerificationError
@@ -13,7 +13,7 @@ OTHER_SECRET = base64.b64encode(b"the-incoming-rotation-secret!!!").decode()
 
 
 def _now() -> datetime:
-    return datetime.now(tz=timezone.utc)
+    return datetime.now(tz=UTC)
 
 
 def test_a_conforming_receiver_verifies_what_it_signs() -> None:
@@ -56,7 +56,7 @@ def test_an_aware_timestamp_outside_utc_is_converted_rather_than_relabelled() ->
 
 
 def test_the_header_timestamp_is_the_one_that_was_signed() -> None:
-    instant = datetime(2026, 9, 9, 12, 0, 0, tzinfo=timezone.utc)
+    instant = datetime(2026, 9, 9, 12, 0, 0, tzinfo=UTC)
     headers = sign_request(secrets=[SECRET], message_id="msg_1", timestamp=instant, body=b"{}")
     expected = Webhook(SECRET).sign(msg_id="msg_1", timestamp=instant, data="{}")
     assert headers["webhook-signature"] == expected
