@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import base64
+import copy
+import sqlite3
 from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
@@ -8,6 +10,7 @@ from typing import Any
 import httpx2
 import pytest
 from django.db import connection, transaction
+from django.db.models import QuerySet
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from django_domain_events import DeliveryStatus, drain_outbox, fire
@@ -18,6 +21,7 @@ from django_outbound_webhooks.delivery.deliver_due import RECEIVER_KEY
 from django_outbound_webhooks.endpoints.register_endpoint import register_endpoint
 from django_outbound_webhooks.models.delivery_attempt import DeliveryAttempt
 from django_outbound_webhooks.operations.prune_attempts import prune_attempts
+from django_outbound_webhooks.operations.replay_delivery import ReplayRefused, replay_delivery
 from django_outbound_webhooks.types.delivery_target import DeliveryTarget
 from tests.testapp.events import OrderPlaced
 
@@ -230,3 +234,62 @@ def test_a_lagging_replica_is_never_asked_what_is_left(
     settings.DATABASE_ROUTERS = [_ReadsFromAReplica()]
     assert prune_attempts(MONTH, dry_run=True) == 10
     assert prune_attempts(MONTH) == 10
+
+
+def test_rows_that_cascade_are_not_counted_as_attempts(
+    two_deliveries: list[DeliveryRecord], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    really_delete = QuerySet.delete
+
+    def with_a_cascade(queryset: QuerySet) -> tuple[int, dict[str, int]]:
+        """What Django returns when a project's model cascades from the attempt."""
+        total, per_model = really_delete(queryset)
+        return total * 2, {**per_model, "shop.AttemptNote": total}
+
+    monkeypatch.setattr(QuerySet, "delete", with_a_cascade)
+    assert prune_attempts(MONTH, dry_run=True) == 10
+    assert prune_attempts(MONTH) == 10
+
+
+@pytest.mark.django_db(transaction=True)
+def test_an_interrupted_run_keeps_the_batches_it_finished(
+    two_deliveries: list[DeliveryRecord],
+) -> None:
+    deletes = []
+
+    def interrupt(execute: Callable[..., Any], sql: str, *args: Any) -> Any:
+        if sql.startswith("DELETE"):
+            deletes.append(sql)
+            if len(deletes) == 2:
+                raise KeyboardInterrupt
+        return execute(sql, *args)
+
+    with connection.execute_wrapper(interrupt), pytest.raises(KeyboardInterrupt):
+        prune_attempts(MONTH, batch_size=4)
+
+    assert DeliveryAttempt.objects.count() == 6
+
+
+@pytest.mark.skipif(connection.vendor != "sqlite", reason="The limit is SQLite's.")
+def test_the_default_batch_fits_an_older_sqlite(two_deliveries: list[DeliveryRecord]) -> None:
+    attempt = DeliveryAttempt.objects.order_by("pk")[:1].get()
+    copies = []
+    for _ in range(1100):
+        attempt.pk = None
+        copies.append(copy.copy(attempt))
+    DeliveryAttempt.objects.bulk_create(copies)
+    _age(days=31)
+
+    before = connection.connection.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 999)
+    try:
+        assert prune_attempts(MONTH) == 1110
+    finally:
+        connection.connection.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, before)
+
+
+def test_a_pruned_delivery_is_refused_a_replay_that_says_so(
+    two_deliveries: list[DeliveryRecord],
+) -> None:
+    prune_attempts(MONTH)
+    with pytest.raises(ReplayRefused, match="whose attempts have been pruned"):
+        replay_delivery(message_id=_message_id(two_deliveries[0]))

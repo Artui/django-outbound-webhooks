@@ -11,12 +11,17 @@ from django_domain_events.models.delivery_record import DeliveryRecord
 from django_outbound_webhooks.delivery.deliver_due import RECEIVER_KEY
 from django_outbound_webhooks.models.delivery_attempt import DeliveryAttempt
 
-__all__ = ["prune_attempts"]
+__all__ = ["BATCH_SIZE", "prune_attempts"]
+
+#: Under 999, the most variables one statement may bind on an older SQLite.
+BATCH_SIZE = 500
 
 _OWED = (DeliveryStatus.PENDING, DeliveryStatus.CLAIMED, DeliveryStatus.FAILED)
 
 
-def prune_attempts(older_than: timedelta, *, batch_size: int = 1000, dry_run: bool = False) -> int:
+def prune_attempts(
+    older_than: timedelta, *, batch_size: int = BATCH_SIZE, dry_run: bool = False
+) -> int:
     """Delete the attempts older than this whose delivery is not still owed, and count them."""
     if older_than < timedelta(0):
         raise ValueError("The age must not be negative: it would reach attempts not made yet.")
@@ -36,5 +41,6 @@ def prune_attempts(older_than: timedelta, *, batch_size: int = 1000, dry_run: bo
 
     deleted = 0
     while batch := list(due.order_by("created_at").values_list("pk", flat=True)[:batch_size]):
-        deleted += due.filter(pk__in=batch).delete()[0]
+        _, per_model = due.filter(pk__in=batch).delete()
+        deleted += per_model.get(DeliveryAttempt._meta.label, 0)
     return deleted

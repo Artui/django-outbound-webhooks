@@ -5,7 +5,7 @@ from typing import Any
 
 from django.core.management.base import BaseCommand, CommandError
 
-from django_outbound_webhooks.operations.prune_attempts import prune_attempts
+from django_outbound_webhooks.operations.prune_attempts import BATCH_SIZE, prune_attempts
 
 
 class Command(BaseCommand):
@@ -19,7 +19,10 @@ class Command(BaseCommand):
             "--days", type=int, required=True, help="Delete attempts older than this many days."
         )
         parser.add_argument(
-            "--batch-size", type=int, default=1000, help="Rows per DELETE. Defaults to 1000."
+            "--batch-size",
+            type=int,
+            default=BATCH_SIZE,
+            help="Rows per DELETE (%(default)s).",
         )
         parser.add_argument(
             "--dry-run", action="store_true", help="Print the count and delete nothing."

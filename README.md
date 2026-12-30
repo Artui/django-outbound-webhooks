@@ -236,7 +236,7 @@ python manage.py prune_delivery_attempts --days 90            # deleted: 41873
 ```
 
 `--days` is required, so nothing is deleted by an age you did not choose. The
-rows go oldest first, `--batch-size` of them per `DELETE` (1000 by default), and
+rows go oldest first, `--batch-size` of them per `DELETE` (500 by default), and
 each batch commits on its own, so an interrupted run keeps what it has done.
 
 The attempts of a delivery that is still being retried are kept, however old they

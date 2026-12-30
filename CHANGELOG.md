@@ -11,7 +11,11 @@ A minor release: a new command, and a migration that drops four indexes. The dep
 
 ### Added
 
-- **`manage.py prune_delivery_attempts --days N` deletes old delivery attempts.** `DeliveryAttempt` gets a row for every HTTP request, and until now nothing removed one. The command deletes the attempts older than `N` days in batches (`--batch-size`, 1000 by default) and prints how many went; `--dry-run` prints the same count and deletes nothing. `--days` has no default, and nothing is pruned unless you run the command. The attempts of a delivery that is still being retried are kept whatever their age. A delivery whose attempts are pruned can no longer be replayed by its `webhook-id`.
+- **`manage.py prune_delivery_attempts --days N` deletes old delivery attempts.** `DeliveryAttempt` gets a row for every HTTP request, and until now nothing removed one. The command deletes the attempts older than `N` days in batches (`--batch-size`, 500 by default) and prints how many went; `--dry-run` prints the same count and deletes nothing. `--days` has no default, and nothing is pruned unless you run the command. The attempts of a delivery that is still being retried are kept whatever their age. A delivery whose attempts are pruned can no longer be replayed by its `webhook-id`.
+
+### Changed
+
+- **`ReplayRefused` for a `webhook-id` that is not in the log** now says that its attempts may have been pruned, not only that it was never logged.
 
 ### Removed
 
