@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-30
+
 A minor release: a new command, and a migration that drops four indexes. The dependency floors do not move.
 
 ### Added
@@ -414,7 +416,8 @@ shipped a package that posts to whatever URL a customer types.
   offset and every conforming receiver rejects it as too old or too new, which
   presents as a signature failure carrying a correct signature.
 
-[Unreleased]: https://github.com/Artui/django-outbound-webhooks/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Artui/django-outbound-webhooks/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.3.0...v0.4.0
