@@ -377,14 +377,14 @@ wheels = [
 
 [[package]]
 name = "django-domain-events"
-version = "0.18.0"
+version = "0.19.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2c/cb/72cecdfd6ed3f6cde8540bc4b16883e0cec6b2baa9e93243b455c112c922/django_domain_events-0.18.0.tar.gz", hash = "sha256:271a0ddc92dc3935859b6d1da10342ef1eb0068ff72aeccb8c6e219b56022ce0", size = 523779, upload-time = "2026-11-15T07:03:48.649Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ed/04/747f4c086b5a3ba53960f364fc3aeb7d8cbe1516ca1c299161c4eb0bc601/django_domain_events-0.19.0.tar.gz", hash = "sha256:fc7ff6cdadc87ad21e097ec1c4dfa545724709149ecfb854504c004622bc2a24", size = 521851, upload-time = "2026-12-22T14:47:02.239Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e8/4c/61dce83dd412a6d186c12c63ff568c9afda805eebd470a32f29fd2658853/django_domain_events-0.18.0-py3-none-any.whl", hash = "sha256:1ec33d9e33efdc04c8fb6bc7c0f45a80b2a6be0352d85cdb3fb522edeb83b0d5", size = 161526, upload-time = "2026-11-15T07:03:46.89Z" },
+    { url = "https://files.pythonhosted.org/packages/24/54/349318f95c9dcf2519923b7bc561e797bd8b058d7f5828e19a6828063ebb/django_domain_events-0.19.0-py3-none-any.whl", hash = "sha256:1f49e827d9289dbab3991a959862490328f1d27d8cffb20e9566346ec435425e", size = 176496, upload-time = "2026-12-22T14:47:00.627Z" },
 ]
 
 [[package]]
