@@ -25,7 +25,8 @@ def replay_delivery(*, message_id: str) -> str:
     if attempt is None:
         raise ReplayRefused(
             f"No delivery in the log has message id {message_id!r}. A replay is driven from "
-            f"the log, so a delivery that was never logged cannot be replayed."
+            f"the log, so a delivery that was never logged, or whose attempts have been "
+            f"pruned, cannot be replayed."
         )
 
     endpoint = attempt.endpoint

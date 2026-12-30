@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-30
+
+A minor release: a new command, and a migration that drops four indexes. The dependency floors do not move.
+
+### Added
+
+- **`manage.py prune_delivery_attempts --days N` deletes old delivery attempts.** `DeliveryAttempt` gets a row for every HTTP request, and until now nothing removed one. The command deletes the attempts older than `N` days in batches (`--batch-size`, 500 by default) and prints how many went; `--dry-run` prints the same count and deletes nothing. `--days` has no default, and nothing is pruned unless you run the command. The attempts of a delivery that is still being retried are kept whatever their age. A delivery whose attempts are pruned can no longer be replayed by its `webhook-id`.
+
+### Changed
+
+- **`ReplayRefused` for a `webhook-id` that is not in the log** now says that its attempts may have been pruned, not only that it was never logged.
+
+### Removed
+
+- **Four indexes that no query in this package needs**, in migration `0004_drop_unused_indexes`:
+  - `DeliveryAttempt.message_id`: the index on `message_id`, `outer_attempt` and `inner_attempt` starts with it.
+  - `DeliveryAttempt.source_event_id`: nothing here filters on it. **If your project queries attempts by `source_event_id`, add an index of your own.**
+  - `Subscription.endpoint`: the unique constraint on the endpoint and the event name starts with it.
+  - `Endpoint.tenant`: the package always filters on `is_active` as well, which the index on `is_active` and `tenant` serves. **If your project queries endpoints by `tenant` alone, add an index of your own.**
+
 ## [0.6.0] — 2026-12-22
 
 A minor release because it drops Python 3.10. The dependency floors do not move.
@@ -396,7 +416,8 @@ shipped a package that posts to whatever URL a customer types.
   offset and every conforming receiver rejects it as too old or too new, which
   presents as a signature failure carrying a correct signature.
 
-[Unreleased]: https://github.com/Artui/django-outbound-webhooks/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Artui/django-outbound-webhooks/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Artui/django-outbound-webhooks/compare/v0.3.0...v0.4.0

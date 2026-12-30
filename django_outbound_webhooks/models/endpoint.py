@@ -24,7 +24,7 @@ class Endpoint(models.Model):
     format_name = models.CharField(max_length=100)
     format_version = models.PositiveSmallIntegerField()
 
-    tenant = LengthCheckedCharField(max_length=255, blank=True, db_index=True)
+    tenant = LengthCheckedCharField(max_length=255, blank=True)
 
     previous_secret = models.CharField(max_length=255, blank=True)
     previous_secret_expires_at = models.DateTimeField(null=True, blank=True)

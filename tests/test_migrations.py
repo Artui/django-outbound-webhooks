@@ -4,7 +4,13 @@ import importlib
 
 import pytest
 from django.core.management import call_command
+from django.db import connection
 from django.db.migrations.loader import MigrationLoader
+from django.db.models import Model
+
+from django_outbound_webhooks.models.delivery_attempt import DeliveryAttempt
+from django_outbound_webhooks.models.endpoint import Endpoint
+from django_outbound_webhooks.models.subscription import Subscription
 
 pytestmark = pytest.mark.django_db
 
@@ -30,3 +36,24 @@ def test_the_validator_paths_the_migration_uses_still_resolve() -> None:
 
 def test_no_migration_is_missing() -> None:
     call_command("makemigrations", "django_outbound_webhooks", "--check", "--dry-run", verbosity=0)
+
+
+@pytest.mark.parametrize(
+    ("model", "expected"),
+    [
+        (
+            DeliveryAttempt,
+            {("endpoint_id",), ("created_at",), ("message_id", "outer_attempt", "inner_attempt")},
+        ),
+        (Endpoint, {("is_active", "tenant")}),
+        (Subscription, {("event_name",), ("endpoint_id", "event_name")}),
+    ],
+)
+def test_each_table_has_only_the_indexes_a_query_needs(
+    model: type[Model], expected: set[tuple[str, ...]]
+) -> None:
+    with connection.cursor() as cursor:
+        found = connection.introspection.get_constraints(cursor, model._meta.db_table).values()
+    # A set, because Postgres keeps a second, pattern index for some text columns.
+    indexed = {tuple(entry["columns"]) for entry in found if entry["index"] or entry["unique"]}
+    assert indexed - {("id",)} == expected

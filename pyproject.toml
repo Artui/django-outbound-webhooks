@@ -165,7 +165,7 @@ name = "Subpackages import downwards only"
 type = "layers"
 containers = ["django_outbound_webhooks"]
 layers = [
-    "admin | apps | checks",
+    "admin | apps | checks | management",
     "delivery : operations",
     "endpoints : models : signing",
     "formats",
@@ -183,7 +183,7 @@ skip-magic-trailing-comma = false
 root = ["./django_outbound_webhooks"]
 
 [tool.bumpversion]
-current_version = "0.6.0"
+current_version = "0.7.0"
 allow_dirty = false
 commit = false
 tag = false

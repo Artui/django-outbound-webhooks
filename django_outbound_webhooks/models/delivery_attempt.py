@@ -7,7 +7,7 @@ class DeliveryAttempt(models.Model):
     """A row per request, not per delivery, and the two numbers say which tier."""
 
     #: The stable ``webhook-id``.
-    message_id = models.CharField(max_length=255, db_index=True)
+    message_id = models.CharField(max_length=255)
 
     #: Nulled rather than cascaded when the customer deletes the endpoint.
     endpoint = models.ForeignKey(
@@ -20,7 +20,7 @@ class DeliveryAttempt(models.Model):
 
     url = models.URLField(max_length=2000)
 
-    source_event_id = models.BigIntegerField(db_index=True)
+    source_event_id = models.BigIntegerField()
     format_name = models.CharField(max_length=100)
     format_version = models.PositiveSmallIntegerField()
 
