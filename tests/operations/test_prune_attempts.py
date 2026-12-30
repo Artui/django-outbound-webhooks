@@ -293,3 +293,17 @@ def test_a_pruned_delivery_is_refused_a_replay_that_says_so(
     prune_attempts(MONTH)
     with pytest.raises(ReplayRefused, match="whose attempts have been pruned"):
         replay_delivery(message_id=_message_id(two_deliveries[0]))
+
+
+def test_a_batch_that_is_all_requeued_before_its_delete_counts_nothing(
+    two_deliveries: list[DeliveryRecord],
+) -> None:
+    def requeue(execute: Callable[..., Any], sql: str, *args: Any) -> Any:
+        if sql.startswith("DELETE"):
+            for delivery in two_deliveries:
+                _set_status(delivery, DeliveryStatus.PENDING)
+        return execute(sql, *args)
+
+    with connection.execute_wrapper(requeue):
+        assert prune_attempts(MONTH) == 0
+    assert DeliveryAttempt.objects.count() == 10
