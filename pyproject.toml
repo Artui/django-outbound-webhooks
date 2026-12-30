@@ -165,7 +165,7 @@ name = "Subpackages import downwards only"
 type = "layers"
 containers = ["django_outbound_webhooks"]
 layers = [
-    "admin | apps | checks",
+    "admin | apps | checks | management",
     "delivery : operations",
     "endpoints : models : signing",
     "formats",

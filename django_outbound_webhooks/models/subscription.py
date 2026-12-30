@@ -6,10 +6,12 @@ from django.db import models
 class Subscription(models.Model):
     """The link between an endpoint and one event name."""
 
+    #: No index of its own: the unique constraint below starts with this column.
     endpoint = models.ForeignKey(
         "django_outbound_webhooks.Endpoint",
         related_name="subscriptions",
         on_delete=models.CASCADE,
+        db_index=False,
     )
     event_name = models.CharField(max_length=255, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)

@@ -224,6 +224,30 @@ A delivery still queued when its endpoint is switched off or deleted is dropped
 when it next runs. Nothing is sent and no attempt row is written, so it does not
 appear in the log and cannot be replayed by its `webhook-id`.
 
+## Retention
+
+The attempt log gets a row for every HTTP request, response body included, and
+nothing removes one unless you run the command that does. Schedule it with the
+age you want to keep:
+
+```bash
+python manage.py prune_delivery_attempts --days 90 --dry-run  # would delete: 41873
+python manage.py prune_delivery_attempts --days 90            # deleted: 41873
+```
+
+`--days` is required, so nothing is deleted by an age you did not choose. The
+rows go oldest first, `--batch-size` of them per `DELETE` (1000 by default), and
+each batch commits on its own, so an interrupted run keeps what it has done.
+
+The attempts of a delivery that is still being retried are kept, however old they
+are. Every other attempt goes by its age, one whose event django-domain-events
+has already pruned included: `prune_events` never removes an event with a
+delivery still owed, so that delivery is finished.
+
+`replay_delivery` starts from the log, so a delivery whose attempts are pruned can
+no longer be replayed by its `webhook-id`. It also needs the event, so keep the
+attempts and the events for about as long as you want to replay.
+
 ## Settings
 
 Each delivery has `DELIVERY_LEASE_SECONDS` to finish its requests. The package
